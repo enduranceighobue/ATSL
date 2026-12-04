@@ -7,7 +7,6 @@ import { products } from "../data/products";
 import Hero from "../components/Hero";
 import Service from "../components/Services";
 import Contact from "../components/Contact";
-import Faqs from "../components/Faqs";
 import Footer from "../components/Footer";
 import ProductPage from "../components/ProductPage";
 
@@ -226,7 +225,6 @@ export default function Home() {
                 <Contact />
             </div>
 
-            <Faqs />
             <Footer />
         </>
     );

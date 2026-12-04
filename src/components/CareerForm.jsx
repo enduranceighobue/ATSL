@@ -1,28 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronDown, X } from "lucide-react";
 import { email } from "../data/company";
-
-const ROLES = [
-    "Software Engineer",
-    "Frontend Developer",
-    "Backend Developer",
-    "Full Stack Developer",
-    "Mobile Developer",
-    "Product Manager",
-    "Project Manager",
-    "UI/UX Designer",
-    "Quality Assurance Engineer",
-    "DevOps Engineer",
-    "Solutions Architect",
-    "Business Analyst",
-    "Data Analyst",
-    "Implementation Specialist",
-    "Technical Support",
-    "Customer Success",
-    "Sales Executive",
-    "People Operations",
-    "Marketing",
-];
+import { CAREER_ROLES } from "../data/career";
+import { postFormData } from "../utils/formSubmission";
 
 const QUALIFICATIONS = [
     "Secondary school certificate",
@@ -398,6 +378,7 @@ export default function CareerForm() {
     const [touched, setTouched] = useState({});
     const [toast, setToast] = useState(initialDraft.toast);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [uploadProgress, setUploadProgress] = useState(null);
     const [consentAccepted, setConsentAccepted] = useState(false);
 
     useEffect(() => {
@@ -489,6 +470,7 @@ export default function CareerForm() {
     const handleSubmit = async (event) => {
         event.preventDefault();
         setToast(null);
+        setUploadProgress(0);
         setIsSubmitting(true);
 
         const validation = validate(formData, documentFile, consentAccepted);
@@ -504,6 +486,7 @@ export default function CareerForm() {
                 });
             });
             setTouched(allTouched);
+            setUploadProgress(null);
             setIsSubmitting(false);
             return;
         }
@@ -551,11 +534,11 @@ export default function CareerForm() {
             formPayload.append("_captcha", "false");
             formPayload.append("_honey", "");
 
-            const response = await fetch(`https://formsubmit.co/ajax/${email}`, {
-                method: "POST",
-                body: formPayload,
-                headers: { Accept: "application/json" },
-            });
+            const response = await postFormData(
+                `https://formsubmit.co/ajax/${email}`,
+                formPayload,
+                setUploadProgress
+            );
 
             await readSubmitResult(response);
 
@@ -586,6 +569,7 @@ export default function CareerForm() {
                     : "Something went wrong. Please try again later.",
             });
         } finally {
+            setUploadProgress(null);
             setIsSubmitting(false);
         }
     };
@@ -740,7 +724,7 @@ export default function CareerForm() {
                 </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} encType="multipart/form-data" className="space-y-4">
                 <header className="space-y-3">
                     <h2 className="font-['Fraunces'] text-xl font-normal italic leading-snug text-[#291a06] sm:text-2xl">
                         Application Form
@@ -861,7 +845,7 @@ export default function CareerForm() {
                                 className={`${getFieldClass("role")} ${formData.role ? "" : "text-[#9b8877]"}`}
                             >
                                 <option value="">Select a role</option>
-                                {ROLES.map((role) => (
+                                {CAREER_ROLES.map((role) => (
                                     <option key={role} value={role}>{role}</option>
                                 ))}
                             </select>
@@ -1189,7 +1173,11 @@ export default function CareerForm() {
                         disabled={isSubmitting}
                         className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#291a06] px-6 py-2.5 text-sm font-medium text-white transition hover:bg-[#3b260b] focus:outline-none focus:ring-4 focus:ring-[#cd9432]/25 disabled:cursor-wait disabled:opacity-70"
                     >
-                        {isSubmitting ? "Submitting..." : "Submit application"}
+                        {isSubmitting
+                            ? uploadProgress !== null
+                                ? `Uploading document ${uploadProgress}%`
+                                : "Submitting..."
+                            : "Submit application"}
                     </button>
                 </div>
             </form>

@@ -1,4 +1,4 @@
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { FaInstagram, FaFacebookF, FaTiktok, FaYoutube } from "react-icons/fa6";
 import { email, offices } from "../data/company";
@@ -32,20 +32,6 @@ const socialLinks = [
 ];
 
 export default function Footer() {
-  const location = useLocation();
-  const navigate = useNavigate();
-
-  function goToFaqs(event) {
-    event.preventDefault();
-
-    if (location.pathname === "/" && document.getElementById("faqs")) {
-      document.getElementById("faqs").scrollIntoView({ behavior: "smooth", block: "start" });
-      return;
-    }
-
-    navigate("/#faqs");
-  }
-
   return (
     <footer className="bg-[#291a06] font-['Fraunces'] font-normal italic leading-snug text-white" role="contentinfo">
       <div className="mx-auto w-11/12 px-6 pb-6 pt-8">
@@ -86,8 +72,7 @@ export default function Footer() {
             aria-label="Company"
           >
             <Link
-              to="/#faqs"
-              onClick={goToFaqs}
+              to="/faqs"
               className="text-sm tracking-wide text-[#d2b48c] transition-colors hover:text-[#f5e8d7]"
             >
               FAQs

@@ -5,6 +5,7 @@ import ContactUs from '../src/pages/ContactUs';
 import Service from '../src/pages/Service';
 import ProductDetail from './pages/ProductDetail';
 import Careers from './pages/Careers';
+import FaqsPage from './pages/FaqsPage';
 import WhatsAppFloat from './components/WhatsAppFloat';
 import './App.css'
 
@@ -44,6 +45,7 @@ function App() {
   <Route path="/contactUs" element={<ContactUs />} />
   <Route path="/service" element={<Service/>} />
   <Route path="/careers" element={<Careers />} />
+  <Route path="/faqs" element={<FaqsPage />} />
   <Route path="/innvista" element={<ProductDetail slug="innvista" />} />
   <Route path="/ploginn" element={<ProductDetail slug="ploginn" />} />
   <Route path="/stafpay" element={<ProductDetail slug="stafpay" />} />
