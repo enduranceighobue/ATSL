@@ -85,7 +85,7 @@ export default function ProductDetail({ slug }) {
                 </div>
               </div>
 
-              <div className="w-full min-w-0 lg:max-w-4xl lg:flex-1">
+              <div className="w-full min-w-0 lg:max-w-2xl lg:flex-1">
                 <WalkthroughSlider slides={product.gallery} />
               </div>
             </div>

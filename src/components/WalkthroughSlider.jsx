@@ -68,9 +68,9 @@ export default function WalkthroughSlider({ slides }) {
         aria-label={`Open ${slide.title}`}
       >
         <div
-          className="relative max-h-[74vh] w-full"
+          className="relative w-full"
           style={{
-            aspectRatio: `${slides[0].width || 1280} / ${slides[0].height || 548}`,
+            aspectRatio: `${slide.width || 1280} / ${slide.height || 548}`,
           }}
           aria-live="polite"
         >
