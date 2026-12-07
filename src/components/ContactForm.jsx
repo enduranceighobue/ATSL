@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Upload } from "lucide-react";
-import { email } from "../data/company";
+import { formspreeEndpoint } from "../data/company";
 import { CAREER_ROLES } from "../data/career";
-import { postFormData } from "../utils/formSubmission";
+import { postFormData, readSubmitResult } from "../utils/formSubmission";
+import { uploadDocumentToCloudinary } from "../utils/cloudinaryUpload";
 
 const CONTACT_REASONS = [
     { value: "general", label: "General enquiry" },
@@ -37,15 +38,6 @@ function reasonLabel(value) {
 function isAllowedCV(file) {
     const name = file.name.toLowerCase();
     return CV_EXTENSIONS.some((extension) => name.endsWith(extension));
-}
-
-async function readSubmitResult(response) {
-    const data = await response.json().catch(() => ({}));
-    const succeeded = data.success === true || data.success === "true";
-
-    if (!response.ok || !succeeded) {
-        throw new Error(data.message || "Failed to send. Please try again later.");
-    }
 }
 
 export default function ContactForm({
@@ -160,8 +152,13 @@ export default function ContactForm({
             formPayload.append("reason", selectedReason);
 
             if (isWorkWithUs) {
+                const uploadedCV = await uploadDocumentToCloudinary(
+                    cvFile,
+                    setUploadProgress
+                );
                 formPayload.append("role", formData.role);
-                formPayload.append("attachment", cvFile, cvFile.name);
+                formPayload.append("CV document", uploadedCV.url);
+                formPayload.append("CV file name", cvFile.name);
                 formPayload.append("_subject", `Job application: ${formData.role}`);
             } else {
                 formPayload.append("message", formData.message);
@@ -173,15 +170,10 @@ export default function ContactForm({
             }
 
             formPayload.append("_replyto", formData.email);
-            formPayload.append("_template", "table");
-            formPayload.append("_captcha", "false");
-            formPayload.append("_honey", "");
+            formPayload.append("_gotcha", "");
 
-            const response = await postFormData(
-                `https://formsubmit.co/ajax/${email}`,
-                formPayload,
-                isWorkWithUs ? setUploadProgress : undefined
-            );
+            if (isWorkWithUs) setUploadProgress(null);
+            const response = await postFormData(formspreeEndpoint, formPayload);
 
             await readSubmitResult(response);
 

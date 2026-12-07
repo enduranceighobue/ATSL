@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronDown, X } from "lucide-react";
-import { email } from "../data/company";
+import { formspreeEndpoint } from "../data/company";
 import { CAREER_ROLES } from "../data/career";
-import { postFormData } from "../utils/formSubmission";
+import { postFormData, readSubmitResult } from "../utils/formSubmission";
+import { uploadDocumentToCloudinary } from "../utils/cloudinaryUpload";
 
 const QUALIFICATIONS = [
     "Secondary school certificate",
@@ -203,18 +204,6 @@ function isAllowedDocument(file) {
     return DOCUMENT_EXTENSIONS.some((extension) => name.endsWith(extension));
 }
 
-function friendlySendError(message) {
-    if (/activation/i.test(message)) {
-        return `Open the activation email sent to ${email} and click the link once, then send the application again.`;
-    }
-
-    if (/pro feature|file upload/i.test(message)) {
-        return "The email service could not attach the document. Please try again in a moment.";
-    }
-
-    return message;
-}
-
 function parseDraft(serializedDraft) {
     const saved = JSON.parse(serializedDraft);
     if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
@@ -290,17 +279,6 @@ function loadCareerDraft() {
                 message: "The saved draft could not be restored. You can start a new application.",
             },
         };
-    }
-}
-
-async function readSubmitResult(response) {
-    const data = await response.json().catch(() => ({}));
-    const succeeded = data.success === true || data.success === "true";
-
-    if (!response.ok || !succeeded) {
-        throw new Error(
-            friendlySendError(data.message || "Failed to send. Please try again later.")
-        );
     }
 }
 
@@ -527,18 +505,18 @@ export default function CareerForm() {
                 "next of kin phone",
                 internationalPhone(formData.country, formData.kinPhone)
             );
-            formPayload.append("attachment", documentFile, documentFile.name);
-            formPayload.append("_subject", `Job application: ${formData.role}`);
-            formPayload.append("_replyto", formData.email);
-            formPayload.append("_template", "table");
-            formPayload.append("_captcha", "false");
-            formPayload.append("_honey", "");
-
-            const response = await postFormData(
-                `https://formsubmit.co/ajax/${email}`,
-                formPayload,
+            const uploadedDocument = await uploadDocumentToCloudinary(
+                documentFile,
                 setUploadProgress
             );
+            formPayload.append("CV document", uploadedDocument.url);
+            formPayload.append("CV file name", documentFile.name);
+            formPayload.append("_subject", `Job application: ${formData.role}`);
+            formPayload.append("_replyto", formData.email);
+            formPayload.append("_gotcha", "");
+
+            setUploadProgress(null);
+            const response = await postFormData(formspreeEndpoint, formPayload);
 
             await readSubmitResult(response);
 

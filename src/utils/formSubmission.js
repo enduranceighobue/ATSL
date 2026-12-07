@@ -16,6 +16,7 @@ export function postFormData(url, formData, onUploadProgress) {
         request.addEventListener("load", () => {
             resolve({
                 ok: request.status >= 200 && request.status < 300,
+                status: request.status,
                 json: async () => JSON.parse(request.responseText),
             });
         });
@@ -31,4 +32,27 @@ export function postFormData(url, formData, onUploadProgress) {
 
         request.send(formData);
     });
+}
+
+export async function readSubmitResult(response) {
+    let data;
+    try {
+        data = await response.json();
+    } catch (error) {
+        if (response.ok) return;
+        throw new Error(`Submission failed (HTTP ${response.status}).`, { cause: error });
+    }
+
+    if (!response.ok) {
+        const formErrors = Array.isArray(data.errors)
+            ? data.errors
+                .map((item) => item?.message)
+                .filter((message) => typeof message === "string" && message.trim())
+                .join(" ")
+            : "";
+        const message = typeof data.message === "string" ? data.message : "";
+        throw new Error(
+            formErrors || message || `Submission failed (HTTP ${response.status}).`
+        );
+    }
 }

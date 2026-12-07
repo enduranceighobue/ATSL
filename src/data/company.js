@@ -1,4 +1,5 @@
 export const email = "contactus@atslng.com";
+export const formspreeEndpoint = "https://formspree.io/f/mdezoqer";
 
 export const offices = "Lagos | Abuja | Port Harcourt | Kaduna";
 
