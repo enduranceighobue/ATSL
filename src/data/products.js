@@ -9,10 +9,10 @@ import {
   UserPlus,
   Wallet,
 } from "lucide-react";
-import ploginnLogo from "../assets/ploginn.jpeg";
+import innvistaLogo from "../assets/innvista-logo.png";
+import ploginnLogo from "../assets/ploginn-logo.png";
 import stafpayLogo from "../assets/stafpay.jpeg";
 
-const innvistaLogo = "/innvista/logo.jpeg";
 const innvistaScreen1 = "/innvista/front-office.jpeg";
 const innvistaScreen2 = "/innvista/rooms.jpeg";
 const innvistaScreen3 = "/innvista/payments.jpeg";
@@ -46,7 +46,7 @@ export const products = [
     href: "/innvista",
     family: "hospitality",
     logo: innvistaLogo,
-    logoBg: "bg-black",
+    logoBg: "bg-white",
     summary:
       "A cloud-ready hospitality platform for the full guest stay. Bookings, rooms, point of sale, and leak alerts run together, from the first reservation through checkout.",
     highlights: [
@@ -132,7 +132,7 @@ export const products = [
     href: "/ploginn",
     family: "hospitality",
     logo: ploginnLogo,
-    logoBg: "bg-black",
+    logoBg: "bg-white",
     summary:
       "Hospitality, orchestrated. PlogInn is the channel manager that keeps OTA rates and room inventory aligned from one screen, alongside The InnVista.",
     highlights: [
