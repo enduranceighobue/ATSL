@@ -12,7 +12,7 @@ export default function Hero() {
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentImage((prev) => (prev + 1) % images.length);
-    }, 6000);
+    }, 10000);
 
     return () => clearInterval(interval);
   }, []);

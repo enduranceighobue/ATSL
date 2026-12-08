@@ -119,15 +119,8 @@ export default function Footer() {
                   href="#"
                   className="text-sm text-[#d2b48c] transition-colors hover:text-white"
                 >
-                  Privacy Policy
+                  Legal Information
                 </a>
-                <a
-                  href="#"
-                  className="text-sm text-[#d2b48c] transition-colors hover:text-white"
-                >
-                  Terms of Service
-                </a>
-               
               </div>
             </nav>
           </div>
