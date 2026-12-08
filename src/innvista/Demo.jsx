@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Calendar, Clock, Users, ArrowRight } from "lucide-react";
 import * as yup from "yup";
+import { formspreeEndpoint } from "../data/company";
+import { postFormData, readSubmitResult } from "../utils/formSubmission";
 
 // ✅ Yup Validation Schema
 const validationSchema = yup.object({
@@ -42,34 +44,26 @@ export default function Demo() {
       await validationSchema.validate(formData, { abortEarly: false });
 
       const formPayload = new FormData();
-      formPayload.append("access_key", "fcad128c-bc8c-41d5-81dc-481f9c9a9db6");
-      formPayload.append("subject", "Demo Booking Request from Adaptive Tech Solutions");
-      formPayload.append("from_name", "Adaptive Tech Solutions");
+      formPayload.append("_subject", "Demo Booking Request from Adaptive Tech Solutions");
+      formPayload.append("_replyto", formData.email);
+      formPayload.append("_gotcha", "");
 
       Object.entries(formData).forEach(([key, value]) => {
         formPayload.append(key, value);
       });
 
-      const response = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        body: formPayload,
+      const response = await postFormData(formspreeEndpoint, formPayload);
+      await readSubmitResult(response);
+
+      setSuccessMessage("Thank you for booking a demo! We’ll get back to you shortly.");
+      setFormData({
+        name: "",
+        email: "",
+        hotel: "",
+        rooms: "",
+        phone: "",
+        preferredTime: "",
       });
-
-      const data = await response.json();
-
-      if (data.success) {
-        setSuccessMessage("✅ Thank you for booking a demo! We’ll get back to you shortly.");
-        setFormData({
-          name: "",
-          email: "",
-          hotel: "",
-          rooms: "",
-          phone: "",
-          preferredTime: "",
-        });
-      } else {
-        alert(`❌ Submission failed: ${data.message || "Please try again later."}`);
-      }
     } catch (error) {
       if (error instanceof yup.ValidationError) {
         const validationErrors = {};
@@ -78,7 +72,7 @@ export default function Demo() {
         });
         setErrors(validationErrors);
       } else {
-        alert("❌ Something went wrong. Please try again.");
+        alert(error instanceof Error ? error.message : "Something went wrong. Please try again.");
         console.error("Submission error:", error);
       }
     } finally {

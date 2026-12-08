@@ -277,11 +277,13 @@ export default function ContactForm({
                 </div>
             )}
 
-            <div className={compact ? "mb-2" : "mb-4"}>
-                <h3 className={`font-['Fraunces'] font-normal italic leading-snug text-[#291a06] ${compact ? "text-lg" : "text-xl"}`}>
-                    {isWorkWithUs ? "Work with us" : "Send us a message"}
-                </h3>
-            </div>
+            {isWorkWithUs && (
+                <div className={compact ? "mb-2" : "mb-4"}>
+                    <h3 className={`font-['Fraunces'] font-normal italic leading-snug text-[#291a06] ${compact ? "text-lg" : "text-xl"}`}>
+                        Work with us
+                    </h3>
+                </div>
+            )}
 
             <form
                 onSubmit={handleSubmit}
@@ -405,6 +407,30 @@ export default function ContactForm({
                 {isWorkWithUs ? (
                     <>
                         <div className={compact ? "space-y-0.5" : "space-y-1"}>
+                            <label htmlFor={`${formId}-role`} className="text-xs font-medium text-[#5c4030]">
+                                Role you are applying for
+                            </label>
+                            <select
+                                id={`${formId}-role`}
+                                name="role"
+                                value={formData.role}
+                                onChange={handleChange}
+                                onBlur={handleBlur}
+                                aria-invalid={showError("role")}
+                                aria-describedby={showError("role") ? `${formId}-role-error` : undefined}
+                                className={`${inputClass} ${showError("role") ? "border-red-500 focus:border-red-500" : "border-[#ead9bf] focus:border-[#cd9432]"} ${formData.role ? "" : "text-[#9b8877]"}`}
+                            >
+                                <option value="">Select a role</option>
+                                {CAREER_ROLES.map((role) => (
+                                    <option key={role} value={role}>{role}</option>
+                                ))}
+                            </select>
+                            {showError("role") && (
+                                <p id={`${formId}-role-error`} className="text-xs text-red-600">{errors.role}</p>
+                            )}
+                        </div>
+
+                        <div className={compact ? "space-y-0.5" : "space-y-1"}>
                             <span className="block text-xs font-medium text-[#5c4030]"></span>
                             <input
                                 id={`${formId}-cv`}
@@ -434,30 +460,6 @@ export default function ContactForm({
                             )}
                             {showError("cv") && (
                                 <p id={`${formId}-cv-error`} className="text-xs text-red-600">{errors.cv}</p>
-                            )}
-                        </div>
-
-                        <div className={compact ? "space-y-0.5" : "space-y-1"}>
-                            <label htmlFor={`${formId}-role`} className="text-xs font-medium text-[#5c4030]">
-                                Role you are applying for
-                            </label>
-                            <select
-                                id={`${formId}-role`}
-                                name="role"
-                                value={formData.role}
-                                onChange={handleChange}
-                                onBlur={handleBlur}
-                                aria-invalid={showError("role")}
-                                aria-describedby={showError("role") ? `${formId}-role-error` : undefined}
-                                className={`${inputClass} ${showError("role") ? "border-red-500 focus:border-red-500" : "border-[#ead9bf] focus:border-[#cd9432]"} ${formData.role ? "" : "text-[#9b8877]"}`}
-                            >
-                                <option value="">Select a role</option>
-                                {CAREER_ROLES.map((role) => (
-                                    <option key={role} value={role}>{role}</option>
-                                ))}
-                            </select>
-                            {showError("role") && (
-                                <p id={`${formId}-role-error`} className="text-xs text-red-600">{errors.role}</p>
                             )}
                         </div>
                     </>
@@ -495,8 +497,8 @@ export default function ContactForm({
                     {isSubmitting
                         ? uploadProgress !== null
                             ? `Uploading CV ${uploadProgress}%`
-                            : "Sending..."
-                        : "Send message"}
+                            : "Submitting..."
+                        : "Submit"}
                 </button>
             </form>
         </>
